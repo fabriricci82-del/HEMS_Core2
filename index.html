@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a56c4">
+<title>Datalogger 9 assi</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#14181f;--mut:#667085;--ac:#1a56c4;--ok:#1f9d55;--bad:#c4320a;--warn:#b54708;--ln:#d0d5dd;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1218;--card:#1a1f29;--tx:#eef1f6;--mut:#9aa4b5;--ac:#6ea0ff;--ok:#43d17f;--bad:#ff7a59;--warn:#fdb022;--ln:#2c3442;color-scheme:dark}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Roboto,sans-serif;padding:28px 14px 24px;max-width:640px;margin:0 auto;font-size:15px}
+h1{font-size:20px;margin:0 0 12px}
+h2{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+button,select{padding:12px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;font-family:inherit;min-height:44px}
+button.s,select{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+button:disabled,select:disabled,input:disabled{opacity:.4}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#b,#rcn{width:100%;padding:14px;font-size:16px}
+#rcn{margin-top:8px;background:var(--ok)}
+#st{color:var(--mut);font-size:13px;margin:8px 0 2px;text-align:center}
+#hw{color:var(--mut);font-size:12px;text-align:center;margin-bottom:12px}
+.c{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.l{font-size:12px;color:var(--mut)}
+.v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bar{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}.bar>*{flex:1}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;background:transparent;color:var(--tx);padding:10px}
+.seg button.on{background:var(--ac);color:#fff}
+#rec{width:100%;padding:18px;font-size:18px;border-radius:14px;background:var(--ok)}
+#rec.stop{background:var(--bad)}
+.bat{text-align:center;padding:8px 4px;border-radius:10px;background:var(--bg)}
+.bat .v{font-size:17px}.bat.low .v{color:var(--bad)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:4px;vertical-align:middle}
+.dot.on{background:var(--ok)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:8px 12px;border-radius:20px;font-size:13px;background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.cht{border-top:1px solid var(--ln);padding:8px 0}
+.chd{display:flex;align-items:center;gap:8px}
+.chd .tt{flex:1;background:none;color:var(--tx);text-align:left;padding:6px 0;font-size:14px;font-weight:600;min-height:40px}
+.chd .tt::before{content:"▸ ";color:var(--mut)}.cht.open .tt::before{content:"▾ "}
+.star{background:none;color:var(--mut);font-size:20px;padding:4px 8px;min-height:40px}.star.on{color:#e8a200}
+.hd{font-size:12px;font-variant-numeric:tabular-nums;margin:0 0 6px}
+canvas{width:100%;height:110px;display:block;touch-action:pan-y}
+label{font-size:14px;display:flex;gap:8px;align-items:center;padding:6px 0}
+label input[type=checkbox]{width:20px;height:20px;flex:none}
+input{padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx);width:100%;font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:14px;flex-wrap:wrap}
+.sm{padding:8px 10px;font-size:13px;flex:none}
+.bn{background:#b42318;color:#fff;border-radius:10px;padding:10px;margin-bottom:10px;font-size:14px}
+.al{display:flex;gap:8px;align-items:center;background:#b54708;color:#fff;border-radius:10px;padding:6px 6px 6px 12px;margin-bottom:8px;font-size:14px}
+.al.red{background:#b42318}.al span{flex:1}.al button{background:rgba(255,255,255,.2);padding:6px 12px;min-height:36px}
+.big{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.prog{height:10px;border-radius:5px;background:var(--bg);overflow:hidden;margin:10px 0}
+.prog>div{height:100%;width:0;background:var(--ac);transition:width .2s linear}
+.step{background:var(--bg);border-radius:12px;padding:12px;margin-top:10px}
+.step b{display:block;font-size:16px;margin-bottom:4px}
+#ev{background:#7a5af8}
+details.imp>summary{list-style:none;cursor:pointer;background:var(--card);border-radius:14px;padding:16px 14px;font-weight:700;font-size:15px;margin-bottom:12px}
+details.imp>summary::-webkit-details-marker{display:none}
+details.imp>summary::before{content:"▸ ";color:var(--mut)}details.imp[open]>summary::before{content:"▾ "}
+.qbig{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Datalogger 9 assi</h1>
+<button id="b">Connetti al sensore</button>
+<button id="rcn" hidden>Riconnetti</button>
+<div id="st">Non connesso</div>
+<div id="hw">Sensore: –</div>
+<div id="als"></div>
+<div class="bn" id="sh" hidden></div>
+<div class="bn" id="lb" hidden>Batteria del sensore scarica: ricaricalo</div>
+
+<div class="c">
+  <h2>Registrazione su microSD del sensore</h2>
+  <div class="seg" style="margin-bottom:10px"><button id="m0" class="on">Completo (Core + WT)</button><button id="m1">Solo WT</button></div>
+  <button id="rec" disabled>● Avvia registrazione</button>
+  <div id="sds" class="l" style="margin-top:8px;text-align:center">–</div>
+  <div id="sf" class="l" style="text-align:center">–</div>
+  <div class="bar"><button id="ev" disabled>Segna evento</button></div>
+  <div id="evn" class="l" style="margin-top:6px;text-align:center">Scrive un marcatore nel file (colonna “evento” = 2)</div>
+  <div class="l" style="margin-top:6px">“Solo WT”: registra i WT con barometro e quota, senza l’IMU del Core. Si cambia a registrazione ferma.</div>
+</div>
+
+<div class="c">
+  <h2>Volo</h2>
+  <div class="g2">
+    <div><div class="l">Quota <span id="qsrc"></span></div><div class="qbig"><span id="qm">–</span></div><div class="l">m</div></div>
+    <div><div class="l">Variometro</div><div class="big" id="vs">–</div><div class="l">m/s</div></div>
+  </div>
+  <div class="l" id="qdet" style="margin-top:6px">–</div>
+  <div class="l" id="qd" style="color:var(--bad)" hidden>Salto di pressione non confermato dall’accelerometro (rotore, porte?)</div>
+  <div class="g2" style="margin-top:12px">
+    <div><div class="l">Fattore di carico</div><div class="v"><span id="gn">–</span> g</div><div class="l">max <b id="gmx">–</b> · min <b id="gmn">–</b></div></div>
+    <div><select id="gsrc" style="width:100%"><option value="0">G dal Core</option><option value="17">G da WT1</option><option value="26">G da WT2</option><option value="36">G da WT3</option></select><button id="gr" class="s" style="width:100%;margin-top:6px">Azzera picchi</button></div>
+  </div>
+  <div class="l" style="margin-top:8px">Quota “corretta” = barometro + GPS + accelerometro (toglie lo sfasamento di rotore, velocità e porte); senza GPS è la quota barometrica con il QNH. Strumento di misura, non certificato per il volo.</div>
+</div>
+
+<div class="c">
+  <h2>GPS del telefono</h2>
+  <label><input type="checkbox" id="gpsOn"> Usa il GPS del telefono</label>
+  <div id="gst" class="l">Spento</div>
+  <div class="g2" style="margin-top:8px">
+    <div><div class="l">Velocità al suolo</div><div class="v"><span id="gs">–</span> <span id="gsu">km/h</span></div></div>
+    <div><div class="l">Rotta</div><div class="v"><span id="trk">–</span>°</div></div>
+    <div><div class="l">Quota GPS</div><div class="v"><span id="galt">–</span> m</div></div>
+    <div><div class="l">Precisione</div><div class="v">± <span id="gacc">–</span> m</div></div>
+  </div>
+  <div class="l" style="margin-top:10px">Punto di partenza</div>
+  <div class="v" style="font-size:17px" id="hd">–</div>
+  <div class="bar"><select id="gu"><option value="kmh">km/h</option><option value="kt">nodi</option></select><button id="hset" class="s" disabled>Partenza = qui</button></div>
+  <div class="bar"><button id="qg" class="s" disabled>Proponi QNH dalla quota GPS</button></div>
+  <div class="l" style="margin-top:8px">Con il sensore collegato la posizione finisce anche nel file della microSD (colonne lat, lon, gpsAlt_m, gs_kmh, trk_deg, gps_utc). Tieni l’app aperta: lo schermo resta acceso finché il GPS è attivo.</div>
+</div>
+
+<div class="c">
+  <h2>Riepilogo</h2>
+  <div class="g2">
+    <div><div class="l">Quota <span id="qsrc2"></span></div><div class="v"><span id="qa">–</span> m</div></div>
+    <div><div class="l">Quota relativa (QNH <span id="qn">1013.2</span>)</div><div class="v"><span id="q">–</span> m</div></div>
+    <div><div class="l">Temperatura</div><div class="v"><span id="t">–</span> °C</div></div>
+    <div><div class="l">Pressione</div><div class="v"><span id="p">–</span> hPa</div></div>
+  </div>
+  <div class="l" style="margin:12px 0 6px">Batterie</div>
+  <div class="g4">
+    <div class="bat" id="bx0"><div class="l"><span class="dot" id="d0"></span>Core</div><div class="v" id="b0">–</div></div>
+    <div class="bat" id="bx1"><div class="l"><span class="dot" id="d1"></span>WT1</div><div class="v" id="b1">–</div></div>
+    <div class="bat" id="bx2"><div class="l"><span class="dot" id="d2"></span>WT2</div><div class="v" id="b2">–</div></div>
+    <div class="bat" id="bx3"><div class="l"><span class="dot" id="d3"></span>WT3</div><div class="v" id="b3">–</div></div>
+  </div>
+  <div class="bar"><select id="ri"><option value="60">Ogni minuto</option><option value="300" selected>Ogni 5 minuti</option><option value="900">Ogni 15 minuti</option></select><button id="rn2" class="s" disabled>Aggiorna ora</button></div>
+  <div class="l" id="rt2" style="margin-top:8px">Non ancora aggiornato</div>
+</div>
+
+<div class="c">
+  <h2>Grafici</h2>
+  <div class="chips" id="ch"></div>
+  <div class="bar" style="margin:0 0 10px"><select id="du"><option value="10">Ultimi 10 s</option><option value="30" selected>Ultimi 30 s</option><option value="60">Ultimi 60 s</option><option value="300">Ultimi 5 min</option><option value="1800">Ultimi 30 min</option></select><button id="pa" class="s">Pausa</button><button id="az" class="s">Azzera quota</button></div>
+  <div class="bar" style="margin:0 0 10px"><button id="of" class="s">Apri un file CSV</button><button id="lv" class="s" hidden>Torna ai dati dal vivo</button></div>
+  <div class="bar" style="margin:0 0 10px" id="xbar" hidden><button id="xg" class="s">Esporta traccia GPX</button></div>
+  <input type="file" id="ofi" accept=".csv,text/csv,text/plain" hidden>
+  <div id="fv" class="l" style="margin-bottom:8px" hidden></div>
+  <div class="l" style="margin-bottom:8px">Tocca il titolo per aprire o chiudere un grafico, la stella per tenerlo in cima. Sul grafico: tocca per il cursore, pizzica per lo zoom, trascina per scorrere.</div>
+  <div id="cs"></div>
+</div>
+
+<details class="imp" id="imp"><summary>Impostazioni e strumenti</summary>
+<div class="c">
+  <h2>Calibrazione guidata</h2>
+  <label><input type="checkbox" id="k0" checked> Core: accelerometro e giroscopio</label>
+  <label><input type="checkbox" id="k1"> Core: magnetometro (bussola)</label>
+  <label><input type="checkbox" id="k2" checked> WT1</label>
+  <label><input type="checkbox" id="k3" checked> WT2</label>
+  <label><input type="checkbox" id="k4"> WT3 (solo se montato in piano)</label>
+  <div class="bar"><button id="ca" class="s" disabled>Inizia la calibrazione</button></div>
+  <div id="cg" class="step" hidden><b id="cgt"></b><div id="cgd" class="l"></div><div class="prog" id="cgpw" hidden><div id="cgp"></div></div><div class="bar"><button id="cgn">Pronto</button><button id="cgx" class="s">Annulla</button></div></div>
+  <div class="bar"><button id="wf" class="s" disabled>Dimentica i sensori WT</button></div>
+</div>
+
+<div class="c">
+  <h2>Avvisi</h2>
+  <label><input type="checkbox" id="a1" checked> Un sensore WT si scollega</label>
+  <label><input type="checkbox" id="a2" checked> Batteria sotto il 20%</label>
+  <label><input type="checkbox" id="a3" checked> microSD assente o quasi piena</label>
+  <label><input type="checkbox" id="a4" checked> Il telefono perde il Bluetooth del sensore</label>
+  <label><input type="checkbox" id="a5" checked> Vibrazione del telefono</label>
+</div>
+
+<div class="c">
+  <h2>Orologio</h2>
+  <div id="rt" class="l">–</div>
+  <div class="bar"><button id="tm" class="s" disabled>Imposta ora del telefono</button></div>
+  <div class="l" style="margin-top:6px">L’ora viene inviata da sola alla connessione, se il sensore non ce l’ha.</div>
+</div>
+
+<div class="c">
+  <h2>Pressione di riferimento (QNH)</h2>
+  <div class="bar" style="margin:0"><input id="qi" type="number" step="0.1" min="900" max="1100" placeholder="es. 1018.3" inputmode="decimal"><button id="qs" class="s sm" disabled>Imposta</button><button id="qe" class="s sm" disabled>Standard 1013,25</button></div>
+  <div class="l" style="margin-top:6px">Con 1013,25 hPa la quota assoluta è la quota pressione standard. Non cambia la quota relativa. L’app ricorda l’ultimo valore.</div>
+</div>
+
+<div class="c">
+  <h2>File sulla microSD</h2>
+  <div class="bar" style="margin:0"><button id="ls" class="s" disabled>Leggi elenco</button></div>
+  <div id="fl" class="l" style="margin-top:8px"></div><div id="fp" class="l"></div>
+  <div class="bar" style="margin-top:6px"><button id="fg" class="s" hidden>Apri questo file nei grafici</button></div>
+  <div class="l">Disponibile solo a registrazione ferma. Per file grandi: modalità chiavetta USB (solo CoreS3) oppure togli la microSD.</div>
+</div>
+
+<div class="c">
+  <h2>Parametri del sensore</h2>
+  <div class="bar" style="margin:0"><select id="rg"><option value="0">±2 g</option><option value="1">±4 g</option><option value="2">±8 g</option><option value="3" selected>±16 g</option></select><select id="rh"><option>50</option><option>100</option><option selected>200</option><option>400</option></select></div>
+  <div class="l" style="margin-top:8px">Soglia urto (g)</div><input id="sg" type="number" value="3" min="1" max="25" step="0.5">
+  <div class="bar"><button id="ap" class="s" disabled>Salva e riavvia sensore</button></div>
+  <label><input type="checkbox" id="au" disabled> Avvio automatico della registrazione all’accensione</label>
+</div>
+
+<div class="c">
+  <h2>Copia di riserva sul telefono (10 campioni/s)</h2>
+  <input id="nm" placeholder="Nome sessione (facoltativo)">
+  <div id="rn" class="v" style="font-size:16px;margin:6px 0">0 campioni</div>
+  <div class="bar" style="margin:0"><button id="rc" class="s">Avvia</button></div>
+  <div class="l" style="margin-top:8px">Sessioni salvate</div><div id="ss"></div>
+</div>
+</details>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
